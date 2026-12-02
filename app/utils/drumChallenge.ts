@@ -21,22 +21,27 @@ export interface Adapted {
   streak: number
 }
 
+/** Keeps a value between min and max (inclusive). */
+function clamp(value: number, min: number, max: number) {
+  return Math.min(max, Math.max(min, value))
+}
+
 /** Next Copy me pattern length after a turn. */
 export function nextCopyLength(length: number, streak: number, correct: boolean): Adapted {
-  if (!correct) return { value: Math.max(COPY_RULES.min, length - 1), streak: 0 }
+  const fit = (n: number) => clamp(n, COPY_RULES.min, COPY_RULES.max)
+  if (!correct) return { value: fit(length - 1), streak: 0 }
   const s = streak + 1
-  if (s >= COPY_RULES.growAfter) return { value: Math.min(COPY_RULES.max, length + 1), streak: 0 }
-  return { value: length, streak: s }
+  if (s >= COPY_RULES.growAfter) return { value: fit(length + 1), streak: 0 }
+  return { value: fit(length), streak: s }
 }
 
 /** Next Follow the lights time limit (ms) after a turn. */
 export function nextLightTime(ms: number, streak: number, caught: boolean): Adapted {
-  if (!caught) return { value: Math.min(LIGHT_RULES.maxMs, ms + LIGHT_RULES.stepMs), streak: 0 }
+  const fit = (n: number) => clamp(n, LIGHT_RULES.minMs, LIGHT_RULES.maxMs)
+  if (!caught) return { value: fit(ms + LIGHT_RULES.stepMs), streak: 0 }
   const s = streak + 1
-  if (s >= LIGHT_RULES.fasterAfter) {
-    return { value: Math.max(LIGHT_RULES.minMs, ms - LIGHT_RULES.stepMs), streak: 0 }
-  }
-  return { value: ms, streak: s }
+  if (s >= LIGHT_RULES.fasterAfter) return { value: fit(ms - LIGHT_RULES.stepMs), streak: 0 }
+  return { value: fit(ms), streak: s }
 }
 
 /** A random part, avoiding the previous one when there is a choice. */

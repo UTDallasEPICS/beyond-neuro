@@ -52,10 +52,10 @@
     return `${n} ${n === 1 ? 'part' : 'parts'}`
   }
 
-  const { isLevelLocked } = useLevelAccess()
+  // Drums has no level gates; keep every kit level available.
+  const isLevelLocked = (_level: number) => false
 
   function pickDrum(id: DrumId) {
-    if (isLevelLocked(findDrum(id)!.level - 1)) return
     stopAll()
     drumId.value = id
     lit.value = []
