@@ -27,21 +27,15 @@ const syncOffset = ref(0)
 const {
   data: playlist,
   status: playlistStatus,
-  error: playlistFetchError,
   refresh: reloadPlaylist,
 } = useFetch<PlaylistSong[]>('/sing-along/songs', {
   default: () => [],
 })
 
-// TEMPORARY: shows the real server error on the page so it can be read and fixed.
-const playlistErrorDetail = computed(() => {
-  const err = playlistFetchError.value
-  if (!err) return ''
-  const data = err.data as { message?: string; statusMessage?: string } | undefined
-  return [err.message, data?.message ?? data?.statusMessage].filter(Boolean).join(' | ')
-})
+const { isLevelLocked } = useLevelAccess()
 
 const playlistError = ref('')
+const audioError = ref('')
 
 function syncClock() {
   if (!audioEl.value) return
@@ -72,9 +66,11 @@ function stopTracking() {
 }
 
 // The user picked a song from the playlist: load its audio and timed lyrics, then play.
-async function startPlaylistSong(song: PlaylistSong) {
+async function startPlaylistSong(song: PlaylistSong, index: number) {
+  if (isLevelLocked(index)) return
   stopTracking()
   playlistError.value = ''
+  audioError.value = ''
 
   const sortedLines = [...song.lyrics]
     .map((l) => ({ text: l.text, time: Number(l.time) }))
@@ -112,6 +108,7 @@ function startOver() {
   audioEl.value?.pause()
   songTitle.value = ''
   playlistError.value = ''
+  audioError.value = ''
   lines.value = []
   audioUrl.value = null
   currentTime.value = 0
@@ -183,23 +180,32 @@ const stepLabel = 'block text-xl font-bold text-[var(--bn-navy)]'
 
         <div v-else-if="playlistStatus === 'error'" class="mt-3">
           <p class="text-lg">The playlist could not be loaded.</p>
-          <p class="mt-2 text-base break-words text-red-800">{{ playlistErrorDetail }}</p>
           <button type="button" :class="[btnQuiet, 'mt-3']" @click="reloadPlaylist()">
             Try again
           </button>
         </div>
 
-        <ol v-else-if="playlist.length > 0" class="mt-3 space-y-3">
-          <li v-for="song in playlist" :key="song.id">
-            <button
-              type="button"
-              :class="[btnQuiet, 'w-full justify-between text-left']"
-              @click="startPlaylistSong(song)"
-            >
-              <span>{{ song.title }}</span>
-            </button>
-          </li>
-        </ol>
+        <template v-else-if="playlist.length > 0">
+          <ol class="mt-3 space-y-3">
+            <li v-for="(song, index) in playlist" :key="song.id">
+              <button
+                type="button"
+                :class="[btnQuiet, 'w-full justify-between gap-3 text-left']"
+                :disabled="isLevelLocked(index)"
+                @click="startPlaylistSong(song, index)"
+              >
+                <span>
+                  <span class="mr-2 text-base font-semibold text-[var(--bn-muted)]">
+                    Level {{ song.level }}
+                  </span>
+                  {{ song.title }}
+                </span>
+                <ActivitiesLevelLockIcon v-if="isLevelLocked(index)" />
+              </button>
+            </li>
+          </ol>
+          <ActivitiesLevelLockNotice :total="playlist.length" />
+        </template>
 
         <p v-else class="mt-3 text-lg text-[var(--bn-muted)]">No songs in the playlist yet.</p>
 
@@ -233,7 +239,12 @@ const stepLabel = 'block text-xl font-bold text-[var(--bn-navy)]'
           @play="startTracking"
           @pause="stopTracking"
           @ended="stopTracking"
+          @error="audioError = 'This song could not be played. Please choose another song.'"
         />
+
+        <p v-if="audioError" role="alert" class="mt-4 text-lg text-red-800">
+          {{ audioError }}
+        </p>
 
         <!-- Previous / current / next lyrics, current line highlighted once first cue starts -->
         <div class="mt-8 space-y-4 text-center">
