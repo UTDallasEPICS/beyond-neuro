@@ -1,7 +1,10 @@
 import { db } from '../../utils/db'
 import { user } from '../../db/schema'
+import { eq } from 'drizzle-orm'
+import { requireUser } from '../../utils/session'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  const currentUser = requireUser(event)
   const users = await db
     .select({
       id: user.id,
@@ -11,6 +14,7 @@ export default defineEventHandler(async () => {
       image: user.image,
     })
     .from(user)
+    .where(eq(user.id, currentUser.id))
 
   const redacted = users.map((u) => {
     return {

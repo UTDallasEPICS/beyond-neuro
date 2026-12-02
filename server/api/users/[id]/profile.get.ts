@@ -4,22 +4,35 @@ import { fileTypeFromFile } from 'file-type'
 import { db } from '../../../utils/db'
 import { user } from '../../../db/schema'
 import { eq } from 'drizzle-orm'
+import { requireUser } from '../../../utils/session'
 
 export default defineEventHandler(async (event) => {
-  // Auth is enforced by the gateway (server/middleware/auth.ts).
+  const currentUser = requireUser(event)
   const userId = getRouterParam(event, 'id')
 
   if (!userId) {
     throw createError({ statusCode: 400, statusMessage: 'Missing userId' })
   }
 
+  if (userId !== currentUser.id) {
+    throw createError({ statusCode: 404, statusMessage: 'File not found' })
+  }
+
   const [record] = await db.select({ image: user.image }).from(user).where(eq(user.id, userId))
 
-  const imagePath = record?.image
+  const imagePath = record?.image?.replaceAll('\\', '/')
+  const prefix = `users/${currentUser.id}/images/`
+  const imageId = imagePath?.startsWith(prefix) ? imagePath.slice(prefix.length) : ''
+  if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(imageId)) {
+    throw createError({ statusCode: 404, statusMessage: 'File not found' })
+  }
 
   const filePath = path.join(
     process.env.UPLOAD_STORAGE_PATH || 'public/images',
-    imagePath || 'null'
+    'users',
+    currentUser.id,
+    'images',
+    imageId
   )
 
   if (!fs.existsSync(filePath)) {

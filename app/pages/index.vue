@@ -33,7 +33,7 @@
   const stats = [
     { value: '9', label: 'kinds of activities' },
     { value: '7', label: 'levels to grow into' },
-    { value: '0', label: 'accounts or passwords' },
+    { value: '0', label: 'passwords to remember' },
   ]
 
   const steps = [
@@ -44,8 +44,8 @@
 
   const promises = [
     {
-      title: 'No sign-up, ever',
-      body: 'No account and no password. Tap an activity and begin.',
+      title: 'No account required',
+      body: 'Tap an activity and begin. You can also sign in with a code sent to your email.',
       icon: '/activities/icon-activity-green.svg',
     },
     {
@@ -207,7 +207,7 @@
               <svg aria-hidden="true" viewBox="0 0 24 24" class="size-5 fill-current">
                 <path d="M12 2l1.8 6.2L20 10l-6.2 1.8L12 18l-1.8-6.2L4 10l6.2-1.8z" />
               </svg>
-              Free · No sign-up · Made for every ability
+              Free · No account required · Made for every ability
             </p>
             <h1
               v-reveal="80"

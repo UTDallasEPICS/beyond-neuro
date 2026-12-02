@@ -1,7 +1,7 @@
 ﻿<script setup lang="ts">
   import { authClient } from '~/utils/auth-client'
 
-  definePageMeta({ layout: 'activity', middleware: 'auth' })
+  definePageMeta({ layout: 'activity', validate: () => false })
   useHead({ title: 'Account dashboard | BeyondNeuro' })
 
   const usersKey = 'account-dashboard-users'
@@ -177,17 +177,16 @@
     <p role="status">{{ status }}</p>
 
     <section
-      aria-labelledby="registered-users"
+      aria-labelledby="account-profile"
       class="rounded-3xl border border-[var(--bn-border)] bg-white p-5 sm:p-8"
     >
-      <h2 id="registered-users" class="bn-font-display text-xl font-bold">Registered users</h2>
-      <p v-if="pending" role="status" class="mt-3">Loading users…</p>
+      <h2 id="account-profile" class="bn-font-display text-xl font-bold">Your profile</h2>
+      <p v-if="pending" role="status" class="mt-3">Loading your profile…</p>
       <p v-else-if="error" role="alert" class="mt-3 font-medium text-red-800">
-        We could not load the user list. Reload the page to try again.
+        We could not load your profile. Reload the page to try again.
       </p>
-      <p v-else-if="!users?.length" class="mt-3">No users found.</p>
+      <p v-else-if="!users?.length" class="mt-3">Profile unavailable.</p>
       <template v-else>
-        <p class="mt-2 text-[var(--bn-muted)]">{{ users.length }} registered</p>
         <ul class="mt-4 divide-y divide-[var(--bn-border)]">
           <li
             v-for="user in users"
