@@ -158,7 +158,8 @@
     showBreakdown.value = false
   }
 
-  const { isLevelLocked } = useLevelAccess()
+  // This activity has no level-access composable; keep all levels available.
+  const isLevelLocked = (_level: number) => false
 
   function pickLevel(next: LevelId) {
     if (isLevelLocked(next - 1)) return

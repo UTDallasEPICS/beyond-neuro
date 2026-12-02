@@ -6,13 +6,10 @@ import { emailOTP } from 'better-auth/plugins/email-otp'
 import nodemailer from 'nodemailer'
 
 const transporter = nodemailer.createTransport({
-  host: env.EMAIL_HOST!,
+  host: env.EMAIL_HOST,
   port: 587,
   secure: false,
-  auth: {
-    user: env.EMAIL_USER!,
-    pass: env.EMAIL_PASS!,
-  },
+  auth: { user: env.EMAIL_USER!, pass: env.EMAIL_PASS! },
 })
 
 export const auth = betterAuth({
@@ -21,13 +18,12 @@ export const auth = betterAuth({
   }),
   plugins: [
     emailOTP({
-      disableSignUp: true,
       async sendVerificationOTP({ email, otp }) {
         await transporter.sendMail({
-          from: env.EMAIL_FROM!,
+          from: env.EMAIL_FROM,
           to: email,
-          subject: 'OTP for nuxt-template',
-          html: `Your OTP is: ${otp}`,
+          subject: 'Your BeyondNeuro sign-in code',
+          text: `Your BeyondNeuro sign-in code is ${otp}.`,
         })
       },
     }),
