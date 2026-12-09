@@ -125,3 +125,24 @@ it('keeps the account panel available when sign-out fails and reloads after a re
     session = null
   }
 })
+
+it('signs out directly from the sidebar on an individual activity page', async () => {
+  session = account
+  navigateTo.mockClear()
+  signOut.mockResolvedValueOnce({ error: null })
+  const route = '/activities/puzzles/word-search'
+  const wrapper = await mountSuspended(AccountNav, { route, props: { sidebar: true } })
+
+  try {
+    expect(wrapper.text()).toContain(account.user.name)
+    const action = wrapper.get('button')
+    expect(action.text()).toBe('Sign out')
+
+    await action.trigger('click')
+    await flushPromises()
+    expect(navigateTo).toHaveBeenCalledWith(route, { replace: true, external: true })
+  } finally {
+    wrapper.unmount()
+    session = null
+  }
+})

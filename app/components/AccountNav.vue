@@ -1,8 +1,11 @@
 <script setup lang="ts">
   import { authClient } from '~/utils/auth-client'
 
+  defineProps<{ sidebar?: boolean }>()
+
   const { data: session } = await useFetch<typeof authClient.$Infer.Session | null>(
-    '/api/auth/get-session'
+    '/api/auth/get-session',
+    { key: 'account-nav-session' }
   )
   const route = useRoute()
   const displayName = computed(() => session.value?.user.name.trim() || '')
@@ -12,6 +15,10 @@
   const signOutError = ref('')
   const focusClass =
     'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[var(--bn-navy)]'
+  const sidebarFocusClass =
+    'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white'
+  const accountActionClass =
+    'inline-flex min-h-12 items-center rounded-lg px-2 text-base font-semibold text-white underline decoration-white/60 underline-offset-4 hover:bg-white/10 hover:decoration-white'
 
   async function signOut() {
     if (signingOut.value) return
@@ -35,8 +42,40 @@
 </script>
 
 <template>
+  <div
+    v-if="sidebar && session"
+    class="bn-font-body mt-2 grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3 rounded-2xl border border-white/25 bg-white/10 px-3 pt-3 pb-1 text-white"
+  >
+    <span
+      aria-hidden="true"
+      class="grid size-11 place-items-center rounded-full bg-[var(--bn-peach)] text-lg font-bold text-[var(--bn-sidebar)]"
+    >
+      {{ initial }}
+    </span>
+    <div class="min-w-0">
+      <p class="px-2 pt-0.5 text-lg font-bold wrap-anywhere">
+        {{ displayName || 'Your account' }}
+      </p>
+      <div class="flex flex-wrap">
+        <NuxtLink v-if="!displayName" to="/auth" :class="[sidebarFocusClass, accountActionClass]">
+          Add your name
+        </NuxtLink>
+        <UButton
+          type="button"
+          variant="ghost"
+          :loading="signingOut"
+          :class="[sidebarFocusClass, accountActionClass]"
+          @click="signOut"
+        >
+          Sign out
+        </UButton>
+      </div>
+    </div>
+    <p role="alert" class="col-span-2 text-sm wrap-anywhere text-red-200">{{ signOutError }}</p>
+    <p role="status" class="sr-only">{{ signingOut ? 'Signing out' : '' }}</p>
+  </div>
   <UModal
-    v-if="session"
+    v-else-if="session"
     v-model:open="modalOpen"
     title="Your account"
     :ui="{
@@ -105,8 +144,12 @@
     v-else
     to="/auth"
     :class="[
-      focusClass,
-      'bn-font-body inline-flex min-h-14 items-center justify-center rounded-full bg-[var(--bn-navy)] px-6 text-lg font-bold text-white shadow-sm hover:bg-[var(--bn-sidebar)]',
+      sidebar
+        ? 'bn-font-body mt-2 flex min-h-12 w-full items-center justify-center rounded-xl border-2 border-white bg-white px-4 py-2 text-lg font-bold text-[var(--bn-sidebar)] hover:bg-[var(--bn-peach)] focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-[var(--bn-sidebar)]'
+        : [
+            focusClass,
+            'bn-font-body inline-flex min-h-14 items-center justify-center rounded-full bg-[var(--bn-navy)] px-6 text-lg font-bold text-white shadow-sm hover:bg-[var(--bn-sidebar)]',
+          ],
     ]"
   >
     Log in
