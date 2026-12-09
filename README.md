@@ -246,7 +246,7 @@ Vue pages and components in `app/`, and Nitro server routes in `server/`.
 (`pnpm db:studio`) to browse the database, the
 [Vue DevTools](https://devtools.vuejs.org/) / Nuxt DevTools (on by default in dev), and the
 VS Code extensions recommended in `.vscode/extensions.json`. An API client such as Postman or
-`curl` is handy for the `/api/*` routes. Design mockups are in `Figma/`.
+`curl` is handy for the `/api/*` routes. Design mockups are in `figma/`.
 
 ## Third-Party Integrations
 
@@ -322,7 +322,7 @@ Create `dev.db` and apply the migrations in `drizzle/`:
 pnpm db:migrate
 ```
 
-Optionally, add a starter user so you can test sign-in. First open `server/db/seed.ts` and
+Optionally, add a starter user so you can test sign-in. First open `scripts/seed.ts` and
 change the email address to one you can receive mail at, then run:
 
 ```bash
@@ -337,7 +337,7 @@ Other database commands:
 | `pnpm db:migrate`  | Apply any pending migrations to the database in `DATABASE_URL`.                                       |
 | `pnpm db:push`     | Push schema changes straight to the database without a migration file (quick local experiments only). |
 | `pnpm db:studio`   | Open Drizzle Studio in the browser to view and edit data.                                             |
-| `pnpm db:seed`     | Run `server/db/seed.ts`.                                                                              |
+| `pnpm db:seed`     | Run `scripts/seed.ts`.                                                                                |
 
 To start fresh, delete `dev.db` and run `pnpm db:migrate` again.
 
@@ -395,7 +395,7 @@ docker run --rm -p 3000:3000 --env-file .env beyond-neuro
 ## Migration Scripts / Data Import
 
 **No data import is currently needed.** No existing partner system or dataset has been
-identified to import from; if one comes up, add the import script under `server/db/` and
+identified to import from; if one comes up, add the import script under `scripts/` and
 document it here. The activity content (prompts, levels, word lists, coloring pictures, photos) is part of
 the code in `app/data/` and `public/activities/`.
 
@@ -406,7 +406,7 @@ the code in `app/data/` and `public/activities/`.
 - The only server-side tables are the Better Auth tables (`user`, `session`, `account`,
   `verification`). Their schema changes are handled by the Drizzle migrations in `drizzle/`,
   which run automatically on deploy (see below).
-- `server/db/seed.ts` is the only seed script; it adds a single test user.
+- `scripts/seed.ts` is the only seed script; it seeds the sing-along songs and a starter test user.
 
 ## Deployment Notes
 
@@ -425,7 +425,7 @@ GitHub Actions. The partner does not run their own servers.
 migration never ships:
 
 1. **Build** an ARM64 Docker image (no push yet).
-2. **Migrate:** zip `drizzle/`, `server/db/`, and the config, upload it to S3, and invoke the
+2. **Migrate:** zip `drizzle/`, `server/db/`, `scripts/`, and the config, upload it to S3, and invoke the
    `npts-migration-<repo>-<env>` Lambda, which applies the migrations (and seeds if
    `SEED_MIGRATION` is `true`).
 3. **Push** the image to Amazon ECR, tagged `stage` or `prod`.
@@ -470,14 +470,15 @@ app/
 server/
   api/              API routes (auth, health, users)
   middleware/       API auth gateway (401 for unauthenticated requests)
-  db/               Drizzle schema and seed script
+  db/               Drizzle schema
   utils/            Database client, Better Auth config, env validation, session helper
 drizzle/            Generated SQL migrations
+scripts/            Database seed and dev scripts
 public/             Static files: activity images, PWA icons, offline page
 tests/nuxt/         Vitest tests
 docs/               Guides (testing, MCP servers, ADR template)
 wpr/                Weekly progress reports
-Figma/              Design files
+figma/              Design files
 requirements.md     Requirement matrix and change log
 ```
 
