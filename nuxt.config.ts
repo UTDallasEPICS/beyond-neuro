@@ -58,19 +58,25 @@ export default defineNuxtConfig({
       globPatterns: ['**/*.{js,css,svg,png,ico,woff2}'],
       globIgnores: ['pwa/icon-source.png'],
       additionalManifestEntries: [{ url: '/offline.html', revision: offlinePageRevision }],
-      runtimeCaching: [
-        {
-          urlPattern: ({ request }) => request.mode === 'navigate',
-          handler: 'NetworkOnly',
-          options: { precacheFallback: { fallbackURL: '/offline.html' } },
-        },
-      ],
     },
     // Setting `client` replaces the module defaults, so registerPlugin must be repeated.
     // Vitest can't resolve the plugin's virtual register module, so tests run without it.
     client: {
       registerPlugin: !process.env.VITEST,
       installPrompt: true,
+    },
+  },
+  hooks: {
+    'pwa:beforeBuildServiceWorker'(options) {
+      // Workbox serializes the matcher into the generated worker. Add it after
+      // Nuxt resolves the config so Workbox receives the original function.
+      options.workbox.runtimeCaching = [
+        {
+          urlPattern: ({ request }) => request.mode === 'navigate',
+          handler: 'NetworkOnly',
+          options: { precacheFallback: { fallbackURL: '/offline.html' } },
+        },
+      ]
     },
   },
   // Prettier owns formatting; ESLint handles logic only (no stylistic rules).

@@ -86,66 +86,71 @@
 <template>
   <!-- Desktop sidebar -->
   <aside
-    class="bn-font-display relative hidden w-[310px] shrink-0 flex-col overflow-y-auto border border-black bg-[var(--bn-sidebar)] lg:sticky lg:top-0 lg:flex lg:h-screen xl:w-[342px]"
+    class="bn-font-display relative hidden w-[310px] shrink-0 flex-col border border-black bg-[var(--bn-sidebar)] lg:sticky lg:top-0 lg:flex lg:h-dvh xl:w-[342px]"
     aria-label="Main navigation"
   >
-    <div class="px-6 pt-14">
-      <img
-        src="/activities/logo-white.png"
-        alt="Beyond Neuro"
-        class="mx-auto h-[55px] w-[170px] object-contain"
-        width="170"
-        height="55"
-      />
-    </div>
-
-    <nav class="mt-12 flex flex-col gap-2.5 px-4 xl:px-6" aria-label="Primary">
-      <div>
-        <NuxtLink
-          id="sidebar-activities-heading"
-          :to="home.href"
-          class="flex w-full items-center gap-3 rounded-full px-3.5 py-3 text-[20px] leading-[30px] font-medium text-white focus-visible:ring-4 focus-visible:ring-white focus-visible:outline-none"
-          :class="isCurrent(home) ? activeClass : idleClass"
-          :aria-current="isCurrent(home) ? 'page' : undefined"
-        >
-          <img
-            src="/activities/icon-activity.svg"
-            alt=""
-            class="size-5 shrink-0"
-            width="20"
-            height="20"
-          />
-          Activities
-        </NuxtLink>
-        <ul
-          class="ml-3 flex list-none flex-col gap-1.5 border-l-2 border-white/30 p-0 pl-2 xl:ml-5 xl:pl-3"
-          aria-labelledby="sidebar-activities-heading"
-        >
-          <li v-for="link in activities" :key="link.href">
-            <NuxtLink
-              :to="link.href"
-              class="flex w-full items-center rounded-3xl px-3.5 py-3 text-[19px] leading-7 text-white focus-visible:ring-4 focus-visible:ring-white focus-visible:outline-none"
-              :class="isCurrent(link) ? activeClass : idleClass"
-              :aria-current="isCurrent(link) ? 'page' : undefined"
-            >
-              {{ link.label }}
-            </NuxtLink>
-          </li>
-        </ul>
+    <div class="min-h-0 flex-1 overflow-y-auto pb-8">
+      <div class="px-6 pt-6">
+        <img
+          src="/activities/logo-white.png"
+          alt="Beyond Neuro"
+          class="mx-auto h-11 w-[170px] object-contain"
+          width="170"
+          height="55"
+        />
       </div>
 
-      <span
-        v-for="item in comingSoon"
-        :key="item.label"
-        class="flex w-full items-center gap-3 rounded-full px-3.5 py-3 text-[20px] leading-[30px] text-white/80"
-      >
-        <img :src="item.icon" alt="" class="size-5 shrink-0 opacity-80" width="20" height="20" />
-        <span class="font-medium">{{ item.label }}</span>
-        <span class="sr-only">(coming soon)</span>
-      </span>
-    </nav>
+      <nav class="mt-6 flex flex-col gap-2 px-4 xl:px-6" aria-label="Primary">
+        <div>
+          <NuxtLink
+            id="sidebar-activities-heading"
+            :to="home.href"
+            class="flex min-h-12 w-full items-center gap-3 rounded-full px-3.5 py-2 text-[20px] leading-7 font-medium text-white focus-visible:ring-4 focus-visible:ring-white focus-visible:outline-none"
+            :class="isCurrent(home) ? activeClass : idleClass"
+            :aria-current="isCurrent(home) ? 'page' : undefined"
+          >
+            <img
+              src="/activities/icon-activity.svg"
+              alt=""
+              class="size-5 shrink-0"
+              width="20"
+              height="20"
+            />
+            Activities
+          </NuxtLink>
+          <ul
+            class="ml-3 flex list-none flex-col gap-1 border-l-2 border-white/30 p-0 pl-2 xl:ml-5 xl:pl-3"
+            aria-labelledby="sidebar-activities-heading"
+          >
+            <li v-for="link in activities" :key="link.href">
+              <NuxtLink
+                :to="link.href"
+                class="flex min-h-12 w-full items-center rounded-3xl px-3.5 py-2 text-[19px] leading-7 text-white focus-visible:ring-4 focus-visible:ring-white focus-visible:outline-none"
+                :class="isCurrent(link) ? activeClass : idleClass"
+                :aria-current="isCurrent(link) ? 'page' : undefined"
+              >
+                {{ link.label }}
+              </NuxtLink>
+            </li>
+          </ul>
+        </div>
 
-    <InstallAppButton class="mt-auto px-4 pt-8 pb-10 xl:px-6" />
+        <span
+          v-for="item in comingSoon"
+          :key="item.label"
+          class="flex min-h-12 w-full items-center gap-3 rounded-full px-3.5 py-2 text-[20px] leading-7 text-white/80"
+        >
+          <img :src="item.icon" alt="" class="size-5 shrink-0 opacity-80" width="20" height="20" />
+          <span class="font-medium">{{ item.label }}</span>
+          <span class="sr-only">(coming soon)</span>
+        </span>
+        <div class="px-3.5 pt-1">
+          <AccountNav sidebar />
+        </div>
+      </nav>
+
+      <InstallAppButton class="px-4 pt-6 xl:px-6" />
+    </div>
   </aside>
 
   <!-- Phone / tablet top bar with collapsible menu -->
@@ -198,38 +203,48 @@
       </div>
     </div>
 
-    <nav
+    <div
       v-show="menuOpen"
       id="mobile-nav-panel"
-      class="max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-t border-white/15 px-4 pt-3 pb-6 sm:px-6"
-      aria-label="Main navigation"
+      class="flex max-h-[calc(100dvh-4.5rem)] flex-col border-t border-white/15"
     >
-      <ul class="grid list-none gap-2 p-0 sm:grid-cols-2">
-        <li v-for="link in [home, ...activities]" :key="`m-${link.href}`">
-          <NuxtLink
-            :to="link.href"
-            class="flex min-h-12 w-full items-center rounded-2xl px-4 py-3 text-lg text-white focus-visible:ring-4 focus-visible:ring-white focus-visible:outline-none"
-            :class="isCurrent(link) ? activeClass : 'hover:bg-white/10'"
-            :aria-current="isCurrent(link) ? 'page' : undefined"
+      <nav class="min-h-0 overflow-y-auto px-4 pt-3 pb-8 sm:px-6" aria-label="Main navigation">
+        <ul class="grid list-none gap-2 p-0 sm:grid-cols-2">
+          <li v-for="link in [home, ...activities]" :key="`m-${link.href}`">
+            <NuxtLink
+              :to="link.href"
+              class="flex min-h-12 w-full items-center rounded-2xl px-4 py-3 text-lg text-white focus-visible:ring-4 focus-visible:ring-white focus-visible:outline-none"
+              :class="isCurrent(link) ? activeClass : 'hover:bg-white/10'"
+              :aria-current="isCurrent(link) ? 'page' : undefined"
+            >
+              {{ link.label }}
+            </NuxtLink>
+          </li>
+        </ul>
+
+        <ul class="mt-4 grid list-none gap-1 border-t border-white/15 p-0 pt-4 sm:grid-cols-3">
+          <li
+            v-for="item in comingSoon"
+            :key="`m-${item.label}`"
+            class="flex items-center gap-3 px-4 py-2 text-lg text-white/80"
           >
-            {{ link.label }}
-          </NuxtLink>
-        </li>
-      </ul>
+            <img
+              :src="item.icon"
+              alt=""
+              class="size-5 shrink-0 opacity-80"
+              width="20"
+              height="20"
+            />
+            {{ item.label }}
+            <span class="sr-only">(coming soon)</span>
+          </li>
+        </ul>
 
-      <ul class="mt-4 grid list-none gap-1 border-t border-white/15 p-0 pt-4 sm:grid-cols-3">
-        <li
-          v-for="item in comingSoon"
-          :key="`m-${item.label}`"
-          class="flex items-center gap-3 px-4 py-2 text-lg text-white/80"
-        >
-          <img :src="item.icon" alt="" class="size-5 shrink-0 opacity-80" width="20" height="20" />
-          {{ item.label }}
-          <span class="sr-only">(coming soon)</span>
-        </li>
-      </ul>
-
-      <InstallAppButton compact class="mt-4 sm:hidden" />
-    </nav>
+        <div class="mt-2 px-4">
+          <AccountNav sidebar />
+        </div>
+        <InstallAppButton compact class="mt-4 sm:hidden" />
+      </nav>
+    </div>
   </header>
 </template>
