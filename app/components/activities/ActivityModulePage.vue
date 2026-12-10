@@ -65,7 +65,6 @@
           <div class="mt-8 max-w-[900px]">
             <slot />
           </div>
-        </section>
 
         <hr class="my-12 border-0 border-t border-[var(--bn-border)]" />
 
