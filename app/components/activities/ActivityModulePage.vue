@@ -1,4 +1,6 @@
 <script setup lang="ts">
+  import { ACTIVITY_MODULES, TAG_CLASSES, type ModuleSlug } from '~/data/activityModules'
+
   defineProps<{
     tag: string
     title: string
@@ -8,6 +10,15 @@
   }>()
 
   const route = useRoute()
+
+  const related = computed(() => {
+    const slug = route.path.split('/')[2] as ModuleSlug
+    return (ACTIVITY_MODULES[slug]?.related ?? []).map((s) => ({
+      slug: s,
+      to: `/activities/${s}`,
+      ...ACTIVITY_MODULES[s],
+    }))
+  })
 </script>
 
 <template>
