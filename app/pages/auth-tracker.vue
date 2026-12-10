@@ -1,8 +1,13 @@
 <script setup lang="ts">
-  const { data: users, pending, error } = await useFetch('/api/users')
+  import { authClient } from '~/utils/auth-client'
 
-  const selectedFile = ref<File | null>(null)
-  const imagePreview = ref<string>('')
+  definePageMeta({ layout: 'activity', validate: () => false })
+  useHead({ title: 'Account dashboard | BeyondNeuro' })
+
+  const usersKey = 'account-dashboard-users'
+  const { data: users, pending, error, refresh } = await useFetch('/api/users', { key: usersKey })
+  const selectedFile = shallowRef<File | null>(null)
+  const imagePreview = ref('')
   const isUploading = ref(false)
   const isModalOpen = ref(false)
 
@@ -159,28 +164,34 @@
           </div>
         </div>
       </div>
+    </header>
 
-      <div v-else-if="error">
-        <UAlert
-          icon="i-heroicons-exclamation-triangle-20-solid"
-          color="error"
-          variant="subtle"
-          title="Error loading users"
-          :description="error.message"
-        />
-      </div>
+    <p role="alert" class="font-medium text-red-800">{{ logoutError }}</p>
+    <p role="status">{{ status }}</p>
 
-      <div v-else class="divide-y divide-gray-200 dark:divide-gray-800">
-        <div
-          v-for="user in users"
-          :key="user.id"
-          class="flex items-center justify-between py-4 first:pt-0 last:pb-0"
-        >
-          <div class="flex items-center gap-3">
-            <UAvatar :src="getImageLink(user)" :alt="user.name" size="md" :as="{ img: 'img' }" />
-            <div>
-              <p class="font-medium text-gray-900 dark:text-white">{{ user.name }}</p>
-              <p class="text-sm text-gray-500 dark:text-gray-400">{{ user.email }}</p>
+    <section
+      aria-labelledby="account-profile"
+      class="rounded-3xl border border-[var(--bn-border)] bg-white p-5 sm:p-8"
+    >
+      <h2 id="account-profile" class="bn-font-display text-xl font-bold">Your profile</h2>
+      <p v-if="pending" role="status" class="mt-3">Loading your profile…</p>
+      <p v-else-if="error" role="alert" class="mt-3 font-medium text-red-800">
+        We could not load your profile. Reload the page to try again.
+      </p>
+      <p v-else-if="!users?.length" class="mt-3">Profile unavailable.</p>
+      <template v-else>
+        <ul class="mt-4 divide-y divide-[var(--bn-border)]">
+          <li
+            v-for="user in users"
+            :key="user.id"
+            class="flex flex-wrap items-center justify-between gap-3 py-4"
+          >
+            <div class="flex min-w-0 items-center gap-3">
+              <UAvatar :src="getImageLink(user)" aria-hidden="true" size="md" />
+              <div class="min-w-0 wrap-anywhere">
+                <p class="font-semibold">{{ user.name }}</p>
+                <p class="text-[var(--bn-muted)]">{{ user.email }}</p>
+              </div>
             </div>
           </div>
           <UBadge :color="user.emailVerified ? 'success' : 'warning'" variant="subtle" size="sm">
@@ -190,6 +201,6 @@
 
         <div v-if="users?.length === 0" class="py-8 text-center text-gray-500">No users found.</div>
       </div>
-    </UCard>
+    </li></ul></template></section></UCard>
   </UContainer>
 </template>
